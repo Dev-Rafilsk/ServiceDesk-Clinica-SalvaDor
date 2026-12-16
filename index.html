@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="cyber">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Service Desk TI | Clínica Salva'dor — Dev Rafilsk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-lockup">
+        <div class="clinic-badge">
+          <span class="pulse-dot"></span>
+          <span>CLÍNICA SALVA'DOR • SETOR DE TECNOLOGIA</span>
+        </div>
+        <div class="dev-brand" aria-label="Dev Rafilsk Software & Inovação">
+          <svg class="logo-svg" viewBox="0 0 120 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M34 16L10 38L34 60L39 54.5L21 38L39 21.5L34 16Z" fill="var(--accent-primary)" />
+            <path d="M86 16L110 38L86 60L81 54.5L99 38L81 21.5L86 16Z" fill="var(--accent-primary)" />
+            <path d="M40 62L55 31H64L49 62H40Z" fill="var(--accent-secondary)" />
+            <path d="M47 14H71C79.5 14 84 18.8 84 26.2C84 32.4 80.2 36.8 73.8 38.2L84 62H74.2L65 39.4H56.5L59.5 32.4H70.2C73.6 32.4 75.4 30.3 75.4 26.8C75.4 23.3 73.6 21.2 70.2 21.2H47V14Z" fill="#F8FAFC" />
+          </svg>
+          <div class="dev-brand-text">
+            <strong> DEV RAFILSK</strong>
+            <span>SOFTWARE & INOVAÇÃO</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="theme-switcher" role="group" aria-label="Seletor de atmosfera visual">
+        <span class="theme-label">TEMAS:</span>
+        <button type="button" class="theme-btn active" data-set-theme="cyber" title="Dev Rafilsk Cyber">
+          <span class="swatch swatch-cyber"></span> Cyber
+        </button>
+        <button type="button" class="theme-btn" data-set-theme="aurora" title="Aurora Bioluminescente">
+          <span class="swatch swatch-aurora"></span> Aurora
+        </button>
+        <button type="button" class="theme-btn" data-set-theme="synthwave" title="Synthwave Velvet">
+          <span class="swatch swatch-synthwave"></span> Velvet
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-wrapper">
+    <section id="employeePortal" class="portal-view active">
+      <div class="hero-header">
+        <h1>Central de Suporte Técnico</h1>
+        <p>Solicitações de TI ou acompanhe o andamento do seu atendimento através do número de protocolo.</p>
+      </div>
+
+      <div class="live-status-strip glass-card" aria-label="Status atual da fila de TI">
+        <div class="live-pill">
+          <span class="live-dot live-open"></span>
+          <span>Na fila: <strong id="liveOpenCount">0</strong></span>
+        </div>
+        <div class="live-pill">
+          <span class="live-dot live-progress"></span>
+          <span>Em atendimento: <strong id="liveProgressCount">0</strong></span>
+        </div>
+        <div class="live-pill">
+          <span class="live-dot live-done"></span>
+          <span>Concluídos hoje: <strong id="liveDoneTodayCount">0</strong></span>
+        </div>
+      </div>
+
+      <nav class="portal-tabs" aria-label="Navegação do Colaborador">
+        <button type="button" class="tab-btn active" data-tab="tabNewTicket">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Abrir Novo Chamado
+        </button>
+        <button type="button" class="tab-btn" data-tab="tabTrackTicket">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          Acompanhar Meu Chamado
+          <span id="mySavedBadge" class="mini-badge hidden">0</span>
+        </button>
+      </nav>
+
+      <div id="tabNewTicket" class="tab-panel active">
+        <div class="glass-card form-card">
+          <form id="ticketForm" novalidate>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="empName">Nome do Colaborador <span class="req">*</span></label>
+                <input type="text" id="empName" name="empName" maxlength="60" placeholder="Ex: Dra. Mariana Costa ou Recepcionista Lucas" required />
+                <small class="error-msg" id="errEmpName">Informe seu nome (mínimo 3 letras).</small>
+              </div>
+
+              <div class="form-group">
+                <label for="empSector">Setor / Local de Atendimento <span class="req">*</span></label>
+                <select id="empSector" name="empSector" required>
+                  <option value="">Selecione o local na clínica...</option>
+                </select>
+                <small class="error-msg" id="errEmpSector">Selecione o setor onde o suporte é necessário.</small>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Nível de Urgência / Impacto <span class="req">*</span></label>
+              <div class="priority-grid" role="radiogroup" aria-label="Nível de Urgência">
+                <label class="priority-card">
+                  <input type="radio" name="priority" value="Baixa" />
+                  <div class="priority-content">
+                    <span class="prio-tag prio-baixa">Baixa</span>
+                    <strong>Dúvida / Ajuste</strong>
+                    <span>Não impede o trabalho</span>
+                  </div>
+                </label>
+
+                <label class="priority-card">
+                  <input type="radio" name="priority" value="Média" checked />
+                  <div class="priority-content">
+                    <span class="prio-tag prio-media">Média</span>
+                    <strong>Falha Parcial</strong>
+                    <span>Lentidão ou recurso instável</span>
+                  </div>
+                </label>
+
+                <label class="priority-card">
+                  <input type="radio" name="priority" value="Alta" />
+                  <div class="priority-content">
+                    <span class="prio-tag prio-alta">Alta</span>
+                    <strong>Setor Impactado</strong>
+                    <span>Prejudica o fluxo de pacientes</span>
+                  </div>
+                </label>
+
+                <label class="priority-card">
+                  <input type="radio" name="priority" value="Crítica" />
+                  <div class="priority-content">
+                    <span class="prio-tag prio-critica">Crítica</span>
+                    <strong>Atendimento Parado</strong>
+                    <span>Sistema fora ou falha grave</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="empCategory">Categoria do Problema <span class="req">*</span></label>
+                <select id="empCategory" name="empCategory" required>
+                  <option value="">Selecione a categoria...</option>
+                </select>
+                <small class="error-msg" id="errEmpCategory">Escolha a categoria que melhor descreve o problema.</small>
+              </div>
+
+              <div class="form-group">
+                <label for="empStation">Identificação do Equipamento (Opcional)</label>
+                <input type="text" id="empStation" name="empStation" maxlength="40" placeholder="Ex: PC-REC-02, Consultório 04, Impressora Térreo" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="label-with-counter">
+                <label for="empSummary">Resumo para Diagnóstico Prévio <span class="req">*</span></label>
+                <span id="summaryCounter" class="char-counter">0/300</span>
+              </div>
+              <textarea id="empSummary" name="empSummary" rows="4" maxlength="300" placeholder="Descreva o que está acontecendo, mensagens de erro na tela ou desde quando o problema começou..." required></textarea>
+              <small class="error-msg" id="errEmpSummary">Descreva brevemente o ocorrido (mínimo 10 caracteres).</small>
+            </div>
+
+            <div class="form-group">
+              <label class="checkbox-row remember-row">
+                <input type="checkbox" id="rememberUserCheck" />
+                <span>Lembrar meu nome, setor e equipamento neste computador</span>
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <span>Registrar Chamado de TI</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </form>
+        </div>
+        
+        <div id="protocolSuccessCard" class="glass-card protocol-card hidden" role="status">
+          <div class="protocol-header">
+            <div class="check-circle">✓</div>
+            <div>
+              <h3>Chamado Registrado com Sucesso!</h3>
+              <p>Guarde o protocolo abaixo para consultar o parecer técnico e o status do atendimento.</p>
+            </div>
+          </div>
+
+          <div class="protocol-box">
+            <span class="protocol-label">PROTOCOLO DE ATENDIMENTO</span>
+            <div class="protocol-code-row">
+              <code id="generatedProtocolCode">CSD-2026-0000</code>
+              <button type="button" id="copyProtocolBtn" class="btn btn-secondary btn-sm">Copiar Protocolo</button>
+            </div>
+          </div>
+
+          <div class="protocol-footer-actions">
+            <button type="button" id="trackCreatedBtn" class="btn btn-primary btn-sm">Acompanhar Este Chamado</button>
+            <button type="button" id="newAnotherBtn" class="btn btn-ghost btn-sm">Abrir Outro Chamado</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tabTrackTicket" class="tab-panel">
+        <div class="glass-card track-card">
+          <h2>Consulta Individual de Chamado</h2>
+          <p class="muted-text">Por segurança e privacidade operacional da clínica, cada colaborador consulta apenas os chamados através do respectivo código de protocolo.</p>
+
+          <form id="searchProtocolForm" class="search-protocol-bar">
+            <input type="text" id="protocolSearchInput" placeholder="Digite seu protocolo (Ex: CSD-2026-4108)" autocomplete="off" />
+            <button type="submit" class="btn btn-primary">Consultar Status</button>
+          </form>
+
+          <div id="localSessionProtocols" class="session-chips-wrapper hidden">
+            <span class="session-label">Seus protocolos recentes neste dispositivo:</span>
+            <div id="sessionChipsList" class="chips-list"></div>
+          </div>
+
+          <div id="trackResultContainer" class="track-result-area">
+            <div class="empty-state">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h4"/></svg>
+              <p>Insira o número do protocolo acima para visualizar o andamento e o diagnóstico da TI.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section
+
+    <section id="adminDashboard" class="portal-view hidden" aria-hidden="true">
+      <div class="admin-topbar glass-card">
+        <div>
+          <span class="admin-badge">ACESSO RESTRITO • ANALISTA DE SISTEMAS JR.</span>
+          <h1>Painel de Gestão & Inteligência de TI</h1>
+          <p class="muted-text">Clínica Salva'dor — Monitoramento de Complexidade, Terceirização, MTTR e Métricas por Setor</p>
+        </div>
+        <div class="admin-header-actions">
+          <button type="button" id="exportCsvBtn" class="btn btn-ghost">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar CSV
+          </button>
+          <button type="button" id="generateReportBtn" class="btn btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Relatório Executivo A4
+          </button>
+          <button type="button" id="logoutAdminBtn" class="btn btn-ghost">Sair do Admin</button>
+        </div>
+      </div>
+
+      <div class="glass-card period-toolbar">
+        <div class="period-inputs">
+          <div class="inline-date-field">
+            <label for="periodFrom">De:</label>
+            <input type="date" id="periodFrom" />
+          </div>
+          <div class="inline-date-field">
+            <label for="periodTo">Até:</label>
+            <input type="date" id="periodTo" />
+          </div>
+        </div>
+        <div class="period-shortcuts">
+          <button type="button" id="btnPeriodMonth" class="btn btn-ghost btn-sm">Mês Atual</button>
+          <button type="button" id="btnPeriodPrevMonth" class="btn btn-ghost btn-sm">Mês Anterior</button>
+          <button type="button" id="btnPeriodAll" class="btn btn-ghost btn-sm">Todo o Histórico</button>
+        </div>
+        <div class="period-search">
+          <input type="search" id="adminSearchInput" placeholder="Buscar protocolo, nome ou resumo..." />
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="glass-card kpi-card">
+          <span class="kpi-title">Chamados no Período</span>
+          <strong class="kpi-value" id="kpiTotal">0</strong>
+          <span class="kpi-sub" id="kpiResolvedRateSub">0% concluídos</span>
+        </div>
+        <div class="glass-card kpi-card kpi-alert">
+          <span class="kpi-title">Em Aberto / Ativos</span>
+          <strong class="kpi-value" id="kpiOpen">0</strong>
+          <span class="kpi-sub" id="kpiCriticalSub">0 críticos aguardando</span>
+        </div>
+        <div class="glass-card kpi-card">
+          <span class="kpi-title">Tempo Médio Resolução (MTTR)</span>
+          <strong class="kpi-value" id="kpiAvgTime">—</strong>
+          <span class="kpi-sub" id="kpiFirstResponseSub">Baseado nos chamados concluídos</span>
+        </div>
+        <div class="glass-card kpi-card kpi-accent">
+          <span class="kpi-title">Taxa de Terceirização</span>
+          <strong class="kpi-value" id="kpiOutsourced">0%</strong>
+          <span class="kpi-sub" id="kpiOutsourcedSub">0 encaminhados a parceiros</span>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="glass-card chart-card">
+          <div class="card-head">
+            <h3>Demandas por Setor / Local</h3>
+            <span class="tag-pill">Onde focar recursos</span>
+          </div>
+          <div id="sectorBarChart" class="bar-chart-container"></div>
+        </div>
+
+        <div class="glass-card chart-card">
+          <div class="card-head">
+            <h3>Complexidade & Categorias</h3>
+            <span class="tag-pill">N1 • N2 • N3</span>
+          </div>
+          <div id="complexityChart" class="complexity-chart-container"></div>
+        </div>
+      </div>
+
+      <div class="glass-card tickets-manager-card">
+        <div class="manager-header">
+          <div>
+            <h3>Fila Operacional de Chamados</h3>
+            <p class="muted-text" id="queueSummaryText">Classifique a complexidade, atualize diagnósticos ou encaminhe para empresas terceirizadas.</p>
+          </div>
+          <div class="filters-bar">
+            <select id="filterStatus" aria-label="Filtrar por Status">
+              <option value="ALL">Status: Todos</option>
+              <option value="Aberto">Aberto</option>
+              <option value="Em Análise">Em Análise</option>
+              <option value="Em Atendimento">Em Atendimento</option>
+              <option value="Terceirizado">Terceirizado</option>
+              <option value="Concluído">Concluído</option>
+            </select>
+
+            <select id="filterComplexity" aria-label="Filtrar por Complexidade">
+              <option value="ALL">Complexidade: Todas</option>
+              <option value="N1">N1 — Suporte Básico</option>
+              <option value="N2">N2 — Sistemas / Rede</option>
+              <option value="N3">N3 — Infra / Terceiros</option>
+            </select>
+
+            <select id="filterSector" aria-label="Filtrar por Setor">
+              <option value="ALL">Setor: Todos</option>
+            </select>
+
+            <select id="filterType" aria-label="Filtrar por Execução">
+              <option value="ALL">Execução: Todas</option>
+              <option value="INTERNO">Atendimento Interno</option>
+              <option value="TERCEIRIZADO">Terceirizado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="tickets-table">
+            <thead>
+              <tr>
+                <th>Protocolo / Data</th>
+                <th>Colaborador & Setor</th>
+                <th>Diagnóstico Prévio</th>
+                <th>Prioridade</th>
+                <th>Complexidade</th>
+                <th>Status / Execução</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="adminTicketsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>© 2026 Clínica Salva'dor — Setor de Tecnologia da Informação.</p>
+      <button type="button" id="secretAdminTrigger" class="footer-brand-btn" title="Acesso Administrativo TI (Ctrl+Shift+A)">
+        <span>Desenvolvido por</span>
+        <strong>DEV RAFILSK</strong>
+        <span class="dot-sep">•</span>
+        <span>Software & Inovação</span>
+      </button>
+    </div>
+  </footer>
+
+  <div id="adminLoginModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="glass-card modal-box modal-sm">
+      <div class="modal-head">
+        <h3 id="loginModalTitle">Acesso Restrito — Analista TI</h3>
+        <button type="button" class="close-modal" data-close-modal="adminLoginModal" aria-label="Fechar">×</button>
+      </div>
+      <p class="muted-text">Área exclusiva para gestão de métricas, triagem de complexidade e relatórios.</p>
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label for="adminPinInput">Chave de Acesso</label>
+          <input type="password" id="adminPinInput" placeholder="Digite a senha de administrador" required />
+          <small class="hint-text">Analista de Sistemas: <code>Rafael Guimarães</code></small>
+          <small class="error-msg" id="errAdminLogin">Credencial inválida. Acesso negado.</small>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="adminLoginModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Autenticar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: TRIAGEM TÉCNICA & SOLUÇÕES RÁPIDAS -->
+  <div id="manageTicketModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="manageModalTitle">
+    <div class="glass-card modal-box">
+      <div class="modal-head">
+        <div>
+          <span class="mono-code" id="modalProtocolLabel">CSD-2026-0000</span>
+          <h3 id="manageModalTitle">Triagem Técnica & Encaminhamento</h3>
+        </div>
+        <button type="button" class="close-modal" data-close-modal="manageTicketModal" aria-label="Fechar">×</button>
+      </div>
+
+      <div id="modalTicketSummaryBox" class="ticket-context-box"></div>
+
+      <form id="manageTicketForm">
+        <input type="hidden" id="editTicketId" />
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="editStatus">Status do Atendimento</label>
+            <select id="editStatus">
+              <option value="Aberto">Aberto</option>
+              <option value="Em Análise">Em Análise</option>
+              <option value="Em Atendimento">Em Atendimento</option>
+              <option value="Terceirizado">Terceirizado</option>
+              <option value="Concluído">Concluído</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="editComplexity">Complexidade Técnica</label>
+            <select id="editComplexity">
+              <option value="N1">N1 — Suporte Básico</option>
+              <option value="N2">N2 — Sistemas & Rede</option>
+              <option value="N3">N3 — Infraestrutura Crítica</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group outsource-box">
+          <label class="checkbox-row">
+            <input type="checkbox" id="editIsOutsourced" />
+            <span>Encaminhar demanda para Empresa Terceirizada</span>
+          </label>
+          <div id="outsourcedDetails" class="outsourced-fields hidden">
+            <label for="editVendorName">Fornecedor / Parceiro Responsável</label>
+            <select id="editVendorName">
+              <option value="Suporte Sistema Klingo">Suporte Sistema Klingo</option>
+              <option value="Manutenção de Impressoras">Manutenção de Impressoras</option>
+              <option value="Operadora Link de Internet">Operadora Link de Internet</option>
+              <option value="Elétrica / Climatização">Elétrica / Climatização</option>
+              <option value="Telefonia & PABX">Telefonia & PABX</option>
+              <option value="Outro Fornecedor Externo">Outro Fornecedor Externo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Respostas Técnicas Rápidas (Clique para inserir):</label>
+          <div id="quickRepliesContainer" class="quick-replies-bar"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="editTechNotes">Parecer Técnico (Visível ao colaborador na consulta por protocolo)</label>
+          <textarea id="editTechNotes" rows="3" placeholder="Registre o diagnóstico técnico, previsão de solução ou ações realizadas..."></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="manageTicketModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Atualização</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div id="reportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="glass-card modal-box modal-lg report-modal-wrapper">
+      <div class="modal-head no-print">
+        <h3 id="reportModalTitle">Relatório Executivo de Demandas de TI</h3>
+        <div class="report-top-btns">
+          <button type="button" id="printReportBtn" class="btn btn-primary btn-sm">Imprimir / Salvar PDF</button>
+          <button type="button" class="close-modal" data-close-modal="reportModal" aria-label="Fechar">×</button>
+        </div>
+      </div>
+
+      <div id="printableReportArea" class="report-sheet"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
